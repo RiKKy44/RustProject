@@ -12,7 +12,7 @@ pub enum Neighbourhood{
 }
 
 impl Neighbourhood{
-    fn offsets(&self) -> &[(isize, isize)]{
+    pub fn offsets(&self) -> &[(isize, isize)]{
         match self{
             Neighbourhood::VonNeumann => &[(0,-1), (1,0), (0,1), (-1,0)],
             Neighbourhood::Moore => &[(-1, -1), (0, -1), (1, -1),(-1, 0),(1, 0),(-1, 1),(0, 1), (1, 1)],

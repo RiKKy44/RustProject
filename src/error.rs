@@ -8,4 +8,12 @@ pub enum Error {
         line: usize,
         col: usize,
     },
+
+    #[error("coordinates ({x}, {y}) out of bounds for {width}x{height} grid")]
+    OutOfBounds{
+        x: usize,
+        y: usize,
+        width: usize,
+        height: usize,
+    },
 }
