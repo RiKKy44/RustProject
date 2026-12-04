@@ -76,4 +76,4 @@ The rule gets the neighbours in the same order as `Neighbourhood::offsets()` ret
 
 ## Favourite module
 
-`langtons_ant.rs`, because it was the hardest one. Every cell is updated on its own, so the ant can't just move itself and the cell has to check if an ant from a neighbour is coming in. It took me a while to figure out the directions.
+`life.rs`, since it was covered on P3 Graded Labs and I finally had time to understand how it works.
