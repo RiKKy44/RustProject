@@ -9,30 +9,44 @@ pub struct LifeLike {
 }
 
 impl LifeLike {
+    /// Parses a rule like "B3/S23".
     pub fn parse(rule: &str) -> Result<Self, Error> {
-        let invalid = || Error::InvalidRule { rule: rule.to_string() };
+        let Some((birth_part, survive_part)) = rule.split_once('/') else {
+            return Err(invalid_rule(rule));
+        };
+        let Some(birth_digits) = birth_part.strip_prefix('B') else {
+            return Err(invalid_rule(rule));
+        };
+        let Some(survive_digits) = survive_part.strip_prefix('S') else {
+            return Err(invalid_rule(rule));
+        };
 
-        let (b, s) = rule.split_once('/').ok_or_else(invalid)?;
-        let b = b.strip_prefix('B').ok_or_else(invalid)?;
-        let s = s.strip_prefix('S').ok_or_else(invalid)?;
+        let (Some(birth), Some(survive)) = (parse_numbers(birth_digits), parse_numbers(survive_digits)) else {
+            return Err(invalid_rule(rule));
+        };
 
-        Ok(LifeLike {
-            birth: parse_numbers(b).ok_or_else(invalid)?,
-            survive: parse_numbers(s).ok_or_else(invalid)?,
-        })
+        Ok(LifeLike { birth, survive })
     }
 }
 
+fn invalid_rule(rule: &str) -> Error {
+    Error::InvalidRule { rule: rule.to_string() }
+}
+
+/// Turns "36" into a table where only positions 3 and 6 are true.
+/// Returns None for anything that is not a digit from 0 to 8.
 fn parse_numbers(text: &str) -> Option<[bool; 9]> {
-    let mut numbers = [false; 9];
-    for c in text.chars() {
-        let n = c.to_digit(10)? as usize;
-        if n > 8 {
+    let mut table = [false; 9];
+
+    for character in text.chars() {
+        let digit = character.to_digit(10)? as usize;
+        if digit > 8 {
             return None;
         }
-        numbers[n] = true;
+        table[digit] = true;
     }
-    Some(numbers)
+
+    Some(table)
 }
 
 impl Rule<LifeCell> for LifeLike {
@@ -41,12 +55,19 @@ impl Rule<LifeCell> for LifeLike {
     }
 
     fn next_state(&self, current: &LifeCell, neighbours: &[LifeCell]) -> LifeCell {
-        let alive = neighbours.iter().filter(|&&c| c == LifeCell::Alive).count();
-        let becomes_alive = match current {
-            LifeCell::Dead => self.birth[alive],
-            LifeCell::Alive => self.survive[alive],
+        let mut alive_neighbours = 0;
+        for neighbour in neighbours {
+            if *neighbour == LifeCell::Alive {
+                alive_neighbours += 1;
+            }
+        }
+
+        let will_be_alive = match current {
+            LifeCell::Dead => self.birth[alive_neighbours],
+            LifeCell::Alive => self.survive[alive_neighbours],
         };
-        if becomes_alive {
+
+        if will_be_alive {
             LifeCell::Alive
         } else {
             LifeCell::Dead
