@@ -67,6 +67,8 @@ impl Default for AntCell {
 
 impl Cell for AntCell {
     fn to_char(&self) -> char {
+        // ant on white: ^ > v <   (up, right, down, left)
+        // ant on black: N E S W   (north, east, south, west)
         match self {
             AntCell::Empty(Color::White) => '.',
             AntCell::Empty(Color::Black) => '#',
@@ -124,11 +126,14 @@ impl Rule<AntCell> for LangtonsAnt {
     }
 
     fn next_state(&self, current: &AntCell, neighbours: &[AntCell]) -> AntCell {
+        // neighbours come as: up, right, down, left
+        // an ant coming from there has to be moving: down, left, up, right
         let incoming_dirs = [Direction::South, Direction::West, Direction::North, Direction::East,
         ];
         let mut incoming_ant = None;
         for i in 0..4 {
             if let AntCell::Ant(color, dir) = neighbours[i] {
+                // the ant first turns (right on white, left on black), then moves forward
                 if dir.turn_for(color) == incoming_dirs[i] {
                     incoming_ant = Some(incoming_dirs[i]);
                     break;
