@@ -6,9 +6,9 @@ Simple cellular automata simulator in Rust. It supports Conway's Game of Life, B
 
 ```
 cargo run -- -a life -w 40 -H 20 --wrap
-cargo run -- -a brians-brain -p pattern.txt -c
+cargo run -- -a brians-brain -p pattern.txt
 cargo run -- -a langtons-ant -s 200 -d 50
-cargo run -- -a wireworld -p patterns/wireworld.txt -c
+cargo run -- -a wireworld -p patterns/wireworld.txt
 cargo run -- -r B36/S23 --wrap
 ```
 
@@ -16,7 +16,6 @@ Options:
 
 - `-a, --automaton` - `life`, `brians-brain`, `langtons-ant` or `wireworld` (default `life`)
 - `-r, --rule` - Life-like rule like `B3/S23`, `B36/S23` or `B2/S` (if given, `-a` is ignored)
-- `-c, --colour` - print cells in colour
 - `-p, --pattern` - pattern file, without it the grid is random
 - `-w, --width`, `-H, --height` - grid size (default 30x15)
 - `--wrap` - wrap edges (torus), without it cells outside the grid are dead
@@ -43,7 +42,6 @@ Options:
 ## Additional functionality
 
 - `rule_strings` - `LifeLike` rule parsed from a string like `B36/S23`. `B` is the list of neighbour counts that make a dead cell alive, `S` is the list that keeps a live cell alive. Wrong strings give an `InvalidRule` error.
-- `colour` - every cell type has a `colour()` method that returns an ANSI colour code and `Grid::to_coloured_string()` prints the grid with these colours. Turned on with `-c`.
 - `automaton` - Wireworld, described below.
 
 ## Wireworld

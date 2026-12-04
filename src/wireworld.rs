@@ -39,15 +39,6 @@ impl Cell for WireCell {
             _ => WireCell::Empty,
         }
     }
-
-    fn colour(&self) -> &'static str {
-        match self {
-            WireCell::Empty => "\x1B[90m",
-            WireCell::Head => "\x1B[94m",
-            WireCell::Tail => "\x1B[91m",
-            WireCell::Conductor => "\x1B[93m",
-        }
-    }
 }
 
 pub struct Wireworld;

@@ -35,14 +35,6 @@ impl Cell for BrainCell {
             _ => BrainCell::Off,
         }
     }
-
-    fn colour(&self) -> &'static str {
-        match self {
-            BrainCell::Off => "\x1B[90m",
-            BrainCell::On => "\x1B[97m",
-            BrainCell::Dying => "\x1B[94m",
-        }
-    }
 }
 
 pub struct BriansBrain;

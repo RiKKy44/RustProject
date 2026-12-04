@@ -114,14 +114,6 @@ impl Cell for AntCell {
         };
         AntCell::Ant(color, dir)
     }
-
-    fn colour(&self) -> &'static str {
-        match self {
-            AntCell::Empty(Color::White) => "\x1B[97m",
-            AntCell::Empty(Color::Black) => "\x1B[90m",
-            AntCell::Ant(_, _) => "\x1B[91m",
-        }
-    }
 }
 
 pub struct LangtonsAnt;

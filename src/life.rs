@@ -32,13 +32,6 @@ impl Cell for LifeCell {
             LifeCell::Dead
         }
     }
-
-    fn colour(&self) -> &'static str {
-        match self {
-            LifeCell::Dead => "\x1B[90m",
-            LifeCell::Alive => "\x1B[92m",
-        }
-    }
 }
 
 pub struct GameOfLife;

@@ -42,8 +42,6 @@ struct Cli {
     #[arg(long)]
     wrap: bool,
     #[arg(short, long)]
-    colour: bool,
-    #[arg(short, long)]
     pattern: Option<PathBuf>,
 }
 
@@ -53,13 +51,9 @@ fn run<C: Cell, R: Rule<C>>(cli: &Cli, rule: R) -> Result<(), Error> {
 
     let mut sim = Simulation::new(grid, rule);
     for _ in 0..=cli.steps {
-        let text = if cli.colour {
-            sim.grid().to_coloured_string()
-        } else {
-            sim.grid().to_string()
-        };
         print!("\x1B[2J\x1B[1;1H");
-        println!("Generation: {}\n{}", sim.generation(), text);
+        println!("Generation: {}
+{}", sim.generation(), sim.grid());
         thread::sleep(Duration::from_millis(cli.delay));
         sim.step();
     }
