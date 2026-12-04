@@ -27,6 +27,14 @@ impl Cell for BrainCell {
             _ => Err(Error::UnknownSymbol { symbol: c, line: 0, col: 0 }),
         }
     }
+
+    fn random() -> Self {
+        match rand::random_range(0..10) {
+            0 | 1 => BrainCell::On,
+            2 => BrainCell::Dying,
+            _ => BrainCell::Off,
+        }
+    }
 }
 
 pub struct BriansBrain;

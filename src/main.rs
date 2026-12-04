@@ -1,5 +1,5 @@
-use std::fs;
 use std::path::PathBuf;
+use std::process;
 use std::thread;
 use std::time::Duration;
 
@@ -8,10 +8,10 @@ use clap::{Parser, ValueEnum};
 use cellular_automata::brians_brain::BriansBrain;
 use cellular_automata::cell::Cell;
 use cellular_automata::error::Error;
-use cellular_automata::grid::{EdgeMode, Grid};
+use cellular_automata::grid::EdgeMode;
 use cellular_automata::langtons_ant::LangtonsAnt;
 use cellular_automata::life::GameOfLife;
-use cellular_automata::pattern::paste_pattern;
+use cellular_automata::pattern::initial_grid;
 use cellular_automata::rule::Rule;
 use cellular_automata::simulation::Simulation;
 
@@ -40,15 +40,9 @@ struct Cli {
     pattern: Option<PathBuf>,
 }
 
-fn run<C: Cell, R: Rule<C>>(cli: &Cli, rule: R, default_pattern: &str) -> Result<(), Error> {
+fn run<C: Cell, R: Rule<C>>(cli: &Cli, rule: R) -> Result<(), Error> {
     let edge = if cli.wrap { EdgeMode::Wrap } else { EdgeMode::Dead };
-    let mut grid = Grid::<C>::new(cli.width, cli.height, edge);
-
-    let text = match &cli.pattern {
-        Some(path) => fs::read_to_string(path)?,
-        None => default_pattern.to_string(),
-    };
-    paste_pattern(&mut grid, &text, 1, 1)?;
+    let grid = initial_grid::<C>(cli.width, cli.height, edge, cli.pattern.as_deref())?;
 
     let mut sim = Simulation::new(grid, rule);
     for _ in 0..=cli.steps {
@@ -60,12 +54,17 @@ fn run<C: Cell, R: Rule<C>>(cli: &Cli, rule: R, default_pattern: &str) -> Result
     Ok(())
 }
 
-fn main() -> Result<(), Error> {
+fn main() {
     let cli = Cli::parse();
 
-    match cli.automaton {
-        Automaton::Life => run(&cli, GameOfLife, ".#.\n..#\n###"),
-        Automaton::BriansBrain => run(&cli, BriansBrain, ".##.\n#..#\n.##."),
-        Automaton::LangtonsAnt => run(&cli, LangtonsAnt, "^"),
+    let result = match cli.automaton {
+        Automaton::Life => run(&cli, GameOfLife),
+        Automaton::BriansBrain => run(&cli, BriansBrain),
+        Automaton::LangtonsAnt => run(&cli, LangtonsAnt),
+    };
+
+    if let Err(e) = result {
+        eprintln!("Error: {e}");
+        process::exit(1);
     }
 }

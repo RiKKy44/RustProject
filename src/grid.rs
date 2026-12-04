@@ -28,6 +28,18 @@ impl<C: Cell> Grid<C> {
         }
     }
 
+    pub fn random(width: usize, height: usize, edge_mode: EdgeMode) -> Self {
+        let cells = (0..height)
+            .map(|_| (0..width).map(|_| C::random()).collect())
+            .collect();
+        Self {
+            width,
+            height,
+            cells,
+            edge_mode,
+        }
+    }
+
     pub fn width(&self) -> usize {
         self.width
     }

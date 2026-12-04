@@ -96,6 +96,24 @@ impl Cell for AntCell {
             _ => Err(Error::UnknownSymbol { symbol: c, line: 0, col: 0 }),
         }
     }
+
+    fn random() -> Self {
+        let color = if rand::random_bool(0.5) {
+            Color::Black
+        } else {
+            Color::White
+        };
+        if !rand::random_bool(0.01) {
+            return AntCell::Empty(color);
+        }
+        let dir = match rand::random_range(0..4) {
+            0 => Direction::North,
+            1 => Direction::East,
+            2 => Direction::South,
+            _ => Direction::West,
+        };
+        AntCell::Ant(color, dir)
+    }
 }
 
 pub struct LangtonsAnt;

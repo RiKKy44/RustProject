@@ -24,6 +24,14 @@ impl Cell for LifeCell {
             _ => Err(Error::UnknownSymbol { symbol: c, line: 0, col: 0 }),
         }
     }
+
+    fn random() -> Self {
+        if rand::random_bool(0.3) {
+            LifeCell::Alive
+        } else {
+            LifeCell::Dead
+        }
+    }
 }
 
 pub struct GameOfLife;
