@@ -55,3 +55,53 @@ impl Rule<BrainCell> for BriansBrain {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    use BrainCell::{Dying, Off, On};
+
+    #[test]
+    fn chars() {
+        assert_eq!(BrainCell::from_char('.').unwrap(), Off);
+        assert_eq!(BrainCell::from_char('#').unwrap(), On);
+        assert_eq!(BrainCell::from_char('o').unwrap(), Dying);
+        assert_eq!(Dying.to_char(), 'o');
+    }
+
+    #[test]
+    fn unknown_char() {
+        assert!(matches!(BrainCell::from_char('x'), Err(Error::UnknownSymbol { .. })));
+    }
+
+    #[test]
+    fn on_becomes_dying() {
+        let n = [Off; 8];
+        assert_eq!(BriansBrain.next_state(&On, &n), Dying);
+    }
+
+    #[test]
+    fn dying_becomes_off() {
+        let n = [On, On, Off, Off, Off, Off, Off, Off];
+        assert_eq!(BriansBrain.next_state(&Dying, &n), Off);
+    }
+
+    #[test]
+    fn off_with_2_on_neighbours_turns_on() {
+        let n = [On, On, Off, Off, Off, Off, Off, Off];
+        assert_eq!(BriansBrain.next_state(&Off, &n), On);
+    }
+
+    #[test]
+    fn off_with_3_on_neighbours_stays_off() {
+        let n = [On, On, On, Off, Off, Off, Off, Off];
+        assert_eq!(BriansBrain.next_state(&Off, &n), Off);
+    }
+
+    #[test]
+    fn dying_neighbours_do_not_count() {
+        let n = [On, Dying, Off, Off, Off, Off, Off, Off];
+        assert_eq!(BriansBrain.next_state(&Off, &n), Off);
+    }
+}

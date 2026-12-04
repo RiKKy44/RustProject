@@ -40,3 +40,19 @@ pub enum Error {
     #[error("I/O error: {0}")]
     Io(#[from] std::io::Error),
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_pattern_message() {
+        assert_eq!(Error::EmptyPattern.to_string(), "pattern cannot be empty");
+    }
+
+    #[test]
+    fn unknown_symbol_message() {
+        let err = Error::UnknownSymbol { symbol: 'x', line: 2, col: 3 };
+        assert_eq!(err.to_string(), "unknown symbol 'x' at line 2, column 3");
+    }
+}

@@ -96,3 +96,78 @@ pub fn paste_grid<C: Cell>(
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::life::LifeCell;
+
+    #[test]
+    fn parse_simple_pattern() {
+        let grid = parse_pattern::<LifeCell>(".#\n#.", EdgeMode::Dead).unwrap();
+        assert_eq!(grid.width(), 2);
+        assert_eq!(grid.height(), 2);
+        assert_eq!(*grid.get(1, 0).unwrap(), LifeCell::Alive);
+    }
+
+    #[test]
+    fn unknown_symbol_has_line_and_column() {
+        let result = parse_pattern::<LifeCell>(".#\n#x", EdgeMode::Dead);
+        assert!(matches!(
+            result,
+            Err(Error::UnknownSymbol { symbol: 'x', line: 2, col: 2 })
+        ));
+    }
+
+    #[test]
+    fn rows_of_different_length() {
+        let result = parse_pattern::<LifeCell>("##\n#", EdgeMode::Dead);
+        assert!(matches!(
+            result,
+            Err(Error::InconsistentRowLength { line: 2, expected: 2, actual: 1 })
+        ));
+    }
+
+    #[test]
+    fn empty_pattern() {
+        let result = parse_pattern::<LifeCell>("", EdgeMode::Dead);
+        assert!(matches!(result, Err(Error::EmptyPattern)));
+    }
+
+    #[test]
+    fn paste_at_position() {
+        let mut grid = Grid::new(4, 4, EdgeMode::Dead);
+        let pattern = parse_pattern::<LifeCell>("##", EdgeMode::Dead).unwrap();
+        paste_grid(&mut grid, &pattern, 2, 3).unwrap();
+        assert_eq!(grid.to_string(), "....\n....\n....\n..##");
+    }
+
+    #[test]
+    fn pattern_does_not_fit() {
+        let mut grid = Grid::new(2, 2, EdgeMode::Dead);
+        let pattern = parse_pattern::<LifeCell>("###", EdgeMode::Dead).unwrap();
+        let result = paste_grid(&mut grid, &pattern, 0, 0);
+        assert!(matches!(result, Err(Error::PatternDoesNotFit { .. })));
+    }
+
+    #[test]
+    fn paste_in_the_centre() {
+        let mut grid = Grid::new(5, 3, EdgeMode::Dead);
+        paste_centered::<LifeCell>(&mut grid, "#").unwrap();
+        assert_eq!(grid.to_string(), ".....\n..#..\n.....");
+    }
+
+    #[test]
+    fn missing_file_gives_io_error() {
+        let path = Path::new("this_file_does_not_exist.txt");
+        let result = initial_grid::<LifeCell>(5, 5, EdgeMode::Dead, Some(path));
+        assert!(matches!(result, Err(Error::Io(_))));
+    }
+
+    #[test]
+    fn no_file_gives_random_grid() {
+        let grid = initial_grid::<LifeCell>(7, 3, EdgeMode::Dead, None).unwrap();
+        assert_eq!(grid.width(), 7);
+        assert_eq!(grid.height(), 3);
+    }
+}

@@ -146,3 +146,48 @@ impl Rule<AntCell> for LangtonsAnt {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::grid::EdgeMode;
+    use crate::pattern::parse_pattern;
+
+    fn step(pattern: &str, edge_mode: EdgeMode) -> String {
+        let grid = parse_pattern::<AntCell>(pattern, edge_mode).unwrap();
+        grid.step(&LangtonsAnt).to_string()
+    }
+
+    #[test]
+    fn chars() {
+        assert_eq!(AntCell::from_char('.').unwrap(), AntCell::Empty(Color::White));
+        assert_eq!(AntCell::from_char('#').unwrap(), AntCell::Empty(Color::Black));
+        assert_eq!(AntCell::from_char('v').unwrap(), AntCell::Ant(Color::White, Direction::South));
+        assert_eq!(AntCell::Ant(Color::White, Direction::West).to_char(), '<');
+    }
+
+    #[test]
+    fn unknown_char() {
+        assert!(matches!(AntCell::from_char('x'), Err(Error::UnknownSymbol { .. })));
+    }
+
+    #[test]
+    fn ant_on_white_turns_right() {
+        assert_eq!(step("...\n.^.\n...", EdgeMode::Dead), "...\n.#>\n...");
+    }
+
+    #[test]
+    fn ant_on_black_turns_left() {
+        assert_eq!(step("...\n.N.\n...", EdgeMode::Dead), "...\n<..\n...");
+    }
+
+    #[test]
+    fn ant_disappears_with_dead_edges() {
+        assert_eq!(step("...\n..^\n...", EdgeMode::Dead), "...\n..#\n...");
+    }
+
+    #[test]
+    fn ant_goes_around_with_wrapped_edges() {
+        assert_eq!(step("...\n..^\n...", EdgeMode::Wrap), "...\n>.#\n...");
+    }
+}

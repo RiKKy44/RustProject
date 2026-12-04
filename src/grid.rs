@@ -134,3 +134,67 @@ impl<C: Cell> fmt::Display for Grid<C> {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::life::{GameOfLife, LifeCell};
+    use crate::pattern::parse_pattern;
+
+    const BLINKER_AT_TOP: &str = ".###.\n.....\n.....\n.....\n.....";
+
+    #[test]
+    fn new_grid_is_empty() {
+        let grid: Grid<LifeCell> = Grid::new(3, 2, EdgeMode::Dead);
+        assert_eq!(grid.width(), 3);
+        assert_eq!(grid.height(), 2);
+        assert_eq!(*grid.get(2, 1).unwrap(), LifeCell::Dead);
+    }
+
+    #[test]
+    fn set_and_get() {
+        let mut grid = Grid::new(3, 3, EdgeMode::Dead);
+        grid.set(1, 2, LifeCell::Alive).unwrap();
+        assert_eq!(*grid.get(1, 2).unwrap(), LifeCell::Alive);
+    }
+
+    #[test]
+    fn get_out_of_bounds() {
+        let grid: Grid<LifeCell> = Grid::new(3, 3, EdgeMode::Dead);
+        assert!(matches!(grid.get(3, 0), Err(Error::OutOfBounds { .. })));
+    }
+
+    #[test]
+    fn set_out_of_bounds() {
+        let mut grid = Grid::new(3, 3, EdgeMode::Dead);
+        let result = grid.set(0, 5, LifeCell::Alive);
+        assert!(matches!(result, Err(Error::OutOfBounds { .. })));
+    }
+
+    #[test]
+    fn display_prints_rows() {
+        let grid = parse_pattern::<LifeCell>("#.\n.#", EdgeMode::Dead).unwrap();
+        assert_eq!(grid.to_string(), "#.\n.#");
+    }
+
+    #[test]
+    fn random_grid_has_right_size() {
+        let grid: Grid<LifeCell> = Grid::random(4, 6, EdgeMode::Wrap);
+        assert_eq!(grid.width(), 4);
+        assert_eq!(grid.height(), 6);
+    }
+
+    #[test]
+    fn step_with_dead_edges() {
+        let grid = parse_pattern::<LifeCell>(BLINKER_AT_TOP, EdgeMode::Dead).unwrap();
+        let next = grid.step(&GameOfLife);
+        assert_eq!(next.to_string(), "..#..\n..#..\n.....\n.....\n.....");
+    }
+
+    #[test]
+    fn step_with_wrapped_edges() {
+        let grid = parse_pattern::<LifeCell>(BLINKER_AT_TOP, EdgeMode::Wrap).unwrap();
+        let next = grid.step(&GameOfLife);
+        assert_eq!(next.to_string(), "..#..\n..#..\n.....\n.....\n..#..");
+    }
+}
