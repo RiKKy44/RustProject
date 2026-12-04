@@ -9,7 +9,6 @@ pub struct LifeLike {
 }
 
 impl LifeLike {
-    /// Parses a rule like "B3/S23".
     pub fn parse(rule: &str) -> Result<Self, Error> {
         let Some((birth_part, survive_part)) = rule.split_once('/') else {
             return Err(invalid_rule(rule));
@@ -33,8 +32,6 @@ fn invalid_rule(rule: &str) -> Error {
     Error::InvalidRule { rule: rule.to_string() }
 }
 
-/// Turns "36" into a table where only positions 3 and 6 are true.
-/// Returns None for anything that is not a digit from 0 to 8.
 fn parse_numbers(text: &str) -> Option<[bool; 9]> {
     let mut table = [false; 9];
 
