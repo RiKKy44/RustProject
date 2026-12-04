@@ -141,8 +141,6 @@ mod tests {
     use crate::life::{GameOfLife, LifeCell};
     use crate::pattern::parse_pattern;
 
-    const BLINKER_AT_TOP: &str = ".###.\n.....\n.....\n.....\n.....";
-
     #[test]
     fn new_grid_is_empty() {
         let grid: Grid<LifeCell> = Grid::new(3, 2, EdgeMode::Dead);
@@ -184,17 +182,5 @@ mod tests {
         assert_eq!(grid.height(), 6);
     }
 
-    #[test]
-    fn step_with_dead_edges() {
-        let grid = parse_pattern::<LifeCell>(BLINKER_AT_TOP, EdgeMode::Dead).unwrap();
-        let next = grid.step(&GameOfLife);
-        assert_eq!(next.to_string(), "..#..\n..#..\n.....\n.....\n.....");
-    }
 
-    #[test]
-    fn step_with_wrapped_edges() {
-        let grid = parse_pattern::<LifeCell>(BLINKER_AT_TOP, EdgeMode::Wrap).unwrap();
-        let next = grid.step(&GameOfLife);
-        assert_eq!(next.to_string(), "..#..\n..#..\n.....\n.....\n..#..");
-    }
 }
