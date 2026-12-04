@@ -53,43 +53,48 @@ impl Direction {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct AntCell {
-    pub color: Color,
-    pub ant: Option<Direction>,
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AntCell {
+    Empty(Color),
+    Ant(Color, Direction),
+}
+
+impl Default for AntCell {
+    fn default() -> Self {
+        AntCell::Empty(Color::White)
+    }
 }
 
 impl Cell for AntCell {
     fn to_char(&self) -> char {
-        match (self.color, self.ant) {
-            (Color::White, None) => '.',
-            (Color::Black, None) => '#',
-            (Color::White, Some(Direction::North)) => '^',
-            (Color::White, Some(Direction::East)) => '>',
-            (Color::White, Some(Direction::South)) => 'v',
-            (Color::White, Some(Direction::West)) => '<',
-            (Color::Black, Some(Direction::North)) => 'N',
-            (Color::Black, Some(Direction::East)) => 'E',
-            (Color::Black, Some(Direction::South)) => 'S',
-            (Color::Black, Some(Direction::West)) => 'W',
+        match self {
+            AntCell::Empty(Color::White) => '.',
+            AntCell::Empty(Color::Black) => '#',
+            AntCell::Ant(Color::White, Direction::North) => '^',
+            AntCell::Ant(Color::White, Direction::East) => '>',
+            AntCell::Ant(Color::White, Direction::South) => 'v',
+            AntCell::Ant(Color::White, Direction::West) => '<',
+            AntCell::Ant(Color::Black, Direction::North) => 'N',
+            AntCell::Ant(Color::Black, Direction::East) => 'E',
+            AntCell::Ant(Color::Black, Direction::South) => 'S',
+            AntCell::Ant(Color::Black, Direction::West) => 'W',
         }
     }
 
     fn from_char(c: char) -> Result<Self, Error> {
-        let (color, ant) = match c {
-            '.' => (Color::White, None),
-            '#' => (Color::Black, None),
-            '^' => (Color::White, Some(Direction::North)),
-            '>' => (Color::White, Some(Direction::East)),
-            'v' => (Color::White, Some(Direction::South)),
-            '<' => (Color::White, Some(Direction::West)),
-            'N' => (Color::Black, Some(Direction::North)),
-            'E' => (Color::Black, Some(Direction::East)),
-            'S' => (Color::Black, Some(Direction::South)),
-            'W' => (Color::Black, Some(Direction::West)),
-            _ => return Err(Error::UnknownSymbol { symbol: c, line: 0, col: 0 }),
-        };
-        Ok(AntCell { color, ant })
+        match c {
+            '.' => Ok(AntCell::Empty(Color::White)),
+            '#' => Ok(AntCell::Empty(Color::Black)),
+            '^' => Ok(AntCell::Ant(Color::White, Direction::North)),
+            '>' => Ok(AntCell::Ant(Color::White, Direction::East)),
+            'v' => Ok(AntCell::Ant(Color::White, Direction::South)),
+            '<' => Ok(AntCell::Ant(Color::White, Direction::West)),
+            'N' => Ok(AntCell::Ant(Color::Black, Direction::North)),
+            'E' => Ok(AntCell::Ant(Color::Black, Direction::East)),
+            'S' => Ok(AntCell::Ant(Color::Black, Direction::South)),
+            'W' => Ok(AntCell::Ant(Color::Black, Direction::West)),
+            _ => Err(Error::UnknownSymbol { symbol: c, line: 0, col: 0 }),
+        }
     }
 }
 
@@ -101,30 +106,25 @@ impl Rule<AntCell> for LangtonsAnt {
     }
 
     fn next_state(&self, current: &AntCell, neighbours: &[AntCell]) -> AntCell {
-        let incoming_dirs = [
-            Direction::South,
-            Direction::West,
-            Direction::North,
-            Direction::East,
+        let incoming_dirs = [Direction::South, Direction::West, Direction::North, Direction::East,
         ];
-
-        let incoming_ant = neighbours
-            .iter()
-            .zip(incoming_dirs)
-            .find_map(|(n, needed_dir)| {
-                let dir = n.ant?;
-                (dir.turn_for(n.color) == needed_dir).then_some(needed_dir)
-            });
-
-        let new_color = if current.ant.is_some() {
-            current.color.flip()
-        } else {
-            current.color
+        let mut incoming_ant = None;
+        for i in 0..4 {
+            if let AntCell::Ant(color, dir) = neighbours[i] {
+                if dir.turn_for(color) == incoming_dirs[i] {
+                    incoming_ant = Some(incoming_dirs[i]);
+                    break;
+                }
+            }
+        }
+        let new_color = match *current {
+            AntCell::Empty(color) => color,
+            AntCell::Ant(color, _) => color.flip(),
         };
 
-        AntCell {
-            color: new_color,
-            ant: incoming_ant,
+        match incoming_ant {
+            Some(dir) => AntCell::Ant(new_color, dir),
+            None => AntCell::Empty(new_color),
         }
     }
 }

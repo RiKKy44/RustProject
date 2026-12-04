@@ -1,7 +1,8 @@
 [package]
-name = "GameOfLife"
+name = "cellular_automata"
 version = "0.1.0"
 edition = "2024"
 
 [dependencies]
 thiserror = "2.0.21"
+clap = { version = "4.6.10", features = ["derive"] }
