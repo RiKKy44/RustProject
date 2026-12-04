@@ -74,10 +74,7 @@ pub fn paste_grid<C: Cell>(
     offset_x: usize,
     offset_y: usize,
 ) -> Result<(), Error> {
-    let fits_x = offset_x.checked_add(pattern.width()).is_some_and(|end| end <= target.width());
-    let fits_y = offset_y.checked_add(pattern.height()).is_some_and(|end| end <= target.height());
-
-    if !fits_x || !fits_y {
+    if offset_x + pattern.width() > target.width() || offset_y + pattern.height() > target.height() {
         return Err(Error::PatternDoesNotFit {
             pat_w: pattern.width(),
             pat_h: pattern.height(),
