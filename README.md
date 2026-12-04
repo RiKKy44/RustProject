@@ -1,18 +1,22 @@
 # Cellular Automata
 
-Simple cellular automata simulator in Rust. It supports Conway's Game of Life, Brian's Brain and Langton's ant.
+Simple cellular automata simulator in Rust. It supports Conway's Game of Life, Brian's Brain, Langton's ant, Wireworld and any Life-like rule written as B/S.
 
 ## How to run
 
 ```
 cargo run -- -a life -w 40 -H 20 --wrap
-cargo run -- -a brians-brain -p pattern.txt
+cargo run -- -a brians-brain -p pattern.txt -c
 cargo run -- -a langtons-ant -s 200 -d 50
+cargo run -- -a wireworld -p patterns/wireworld.txt -c
+cargo run -- -r B36/S23 --wrap
 ```
 
 Options:
 
-- `-a, --automaton` - `life`, `brians-brain` or `langtons-ant` (default `life`)
+- `-a, --automaton` - `life`, `brians-brain`, `langtons-ant` or `wireworld` (default `life`)
+- `-r, --rule` - Life-like rule like `B3/S23`, `B36/S23` or `B2/S` (if given, `-a` is ignored)
+- `-c, --colour` - print cells in colour
 - `-p, --pattern` - pattern file, without it the grid is random
 - `-w, --width`, `-H, --height` - grid size (default 30x15)
 - `--wrap` - wrap edges (torus), without it cells outside the grid are dead
@@ -30,8 +34,30 @@ Options:
 - `life.rs` - Game of Life
 - `brians_brain.rs` - Brian's Brain
 - `langtons_ant.rs` - Langton's ant
+- `life_like.rs` - Life-like rules from a B/S string
+- `wireworld.rs` - Wireworld
 - `pattern.rs` - parsing patterns from text and pasting them onto a grid
 - `error.rs` - `Error` enum
+- `patterns/wireworld.txt` - example Wireworld pattern
+
+## Additional functionality
+
+- `rule_strings` - `LifeLike` rule parsed from a string like `B36/S23`. `B` is the list of neighbour counts that make a dead cell alive, `S` is the list that keeps a live cell alive. Wrong strings give an `InvalidRule` error.
+- `colour` - every cell type has a `colour()` method that returns an ANSI colour code and `Grid::to_coloured_string()` prints the grid with these colours. Turned on with `-c`.
+- `automaton` - Wireworld, described below.
+
+## Wireworld
+
+Wireworld simulates electricity flowing through wires. It has 4 states and uses the Moore neighbourhood:
+
+- `.` empty - stays empty forever
+- `#` conductor (wire) - becomes an electron head if exactly 1 or 2 neighbours are electron heads, otherwise stays a conductor
+- `H` electron head - becomes an electron tail
+- `t` electron tail - becomes a conductor
+
+So an electron (`tH`) moves along the wire in the direction of the head. It can't be written as a B/S rule because it has 4 states and conductors are never created or destroyed.
+
+`patterns/wireworld.txt` is a closed loop of wire with one electron that goes around it forever (period 18).
 
 ## Order of neighbours
 

@@ -121,6 +121,23 @@ impl<C: Cell> Grid<C> {
     }
 }
 
+impl<C: Cell> Grid<C> {
+    pub fn to_coloured_string(&self) -> String {
+        let mut out = String::new();
+        for (y, row) in self.cells.iter().enumerate() {
+            for cell in row {
+                out.push_str(cell.colour());
+                out.push(cell.to_char());
+            }
+            out.push_str("\x1B[0m");
+            if y + 1 < self.height {
+                out.push('\n');
+            }
+        }
+        out
+    }
+}
+
 impl<C: Cell> fmt::Display for Grid<C> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         for (y, row) in self.cells.iter().enumerate() {
@@ -175,6 +192,12 @@ mod tests {
     fn display_prints_rows() {
         let grid = parse_pattern::<LifeCell>("#.\n.#", EdgeMode::Dead).unwrap();
         assert_eq!(grid.to_string(), "#.\n.#");
+    }
+
+    #[test]
+    fn coloured_string_has_colours() {
+        let grid = parse_pattern::<LifeCell>("#.", EdgeMode::Dead).unwrap();
+        assert_eq!(grid.to_coloured_string(), "\x1B[92m#\x1B[90m.\x1B[0m");
     }
 
     #[test]

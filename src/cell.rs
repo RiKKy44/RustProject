@@ -3,6 +3,7 @@ pub trait Cell: Clone + PartialEq + Default {
     fn to_char(&self) -> char;
     fn from_char(c: char) -> Result<Self, Error>;
     fn random() -> Self;
+    fn colour(&self) -> &'static str;
 }
 
 

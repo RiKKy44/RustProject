@@ -7,4 +7,5 @@ pub mod brians_brain;
 pub mod simulation;
 pub mod langtons_ant;
 pub mod pattern;
-
+pub mod life_like;
+pub mod wireworld;

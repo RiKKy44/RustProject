@@ -37,6 +37,9 @@ pub enum Error {
         grid_h: usize,
     },
 
+    #[error("invalid rule '{rule}', expected something like B3/S23")]
+    InvalidRule { rule: String },
+
     #[error("I/O error: {0}")]
     Io(#[from] std::io::Error),
 }
